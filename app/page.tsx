@@ -239,38 +239,111 @@ function HomeView({ onNavigate, interests }: { onNavigate: (tab: Tab) => void; i
   );
 }
 
+const meditationSessions = [
+  { id: "arrive", title: "Arrive as you are", category: "Beginner", duration: 3, description: "A gentle first step into stillness.", image: "dawn", guidance: ["Find a position that feels easy. Let your hands rest.", "Notice the places where your body meets the surface beneath you.", "There is nothing to solve in this moment. Let yourself simply be here.", "When you're ready, notice the room around you and return gently."], intention: "Settle in" },
+  { id: "reset", title: "A softer reset", category: "Stress", duration: 5, description: "Set down some of the weight you're carrying.", image: "dusk", guidance: ["Allow your eyes to close, or soften your gaze.", "Notice what is here without needing to change it.", "With each exhale, imagine making a little more room.", "You do not have to carry everything all at once.", "Take one unhurried breath before returning."], intention: "Find calm" },
+  { id: "body", title: "A kind body scan", category: "Body", duration: 10, description: "Move your attention through the body with curiosity.", image: "body", guidance: ["Bring attention to your feet. Notice sensation, or the absence of it.", "Let awareness travel slowly through your legs and hips.", "Notice the movement of your belly as you breathe.", "Soften around the shoulders, jaw and eyes if that feels comfortable.", "Sense the body as a whole. Nothing needs to be perfect."], intention: "Reconnect" },
+  { id: "focus", title: "One thing at a time", category: "Focus", duration: 7, description: "A steady place to return your attention.", image: "focus", guidance: ["Choose one gentle anchor: the breath, a sound, or a point of contact.", "Rest your attention there without gripping tightly.", "When the mind wanders, notice it kindly and begin again.", "Each return is the practice. There is no need to get it right.", "Take this steadiness with you into one next thing."], intention: "Find focus" },
+  { id: "kindness", title: "A little kindness", category: "Self-compassion", duration: 8, description: "Offer yourself the care you would give someone dear.", image: "kindness", guidance: ["Bring to mind a moment when you could use some kindness.", "Silently offer: may I meet this moment with gentleness.", "You are allowed to be a work in progress.", "Let the words settle, without forcing yourself to feel anything.", "Return to the room at your own pace."], intention: "Feel supported" },
+  { id: "evening", title: "Close the day softly", category: "Sleep", duration: 12, description: "A quiet transition from doing into resting.", image: "night", guidance: ["Let the day be finished for now. There is nothing more to complete here.", "Feel the support beneath you. Let your body be held.", "Allow thoughts to pass without following each one.", "With every breath, give yourself permission to become a little quieter.", "Rest here for a moment. You can return to the rest of the world later."], intention: "Wind down" },
+];
+
 function ExploreView() {
   const [query, setQuery] = useState("");
-  const options = [
-    { title: "Meditation", detail: "A little quiet, guided or not", icon: Moon, color: "lavender" },
-    { title: "Sleep", detail: "Stories and sounds for the night", icon: CloudMoon, color: "blue" },
-    { title: "Soundscapes", detail: "Build your own atmosphere", icon: AudioLines, color: "sand" },
-    { title: "Focus", detail: "Find a gentle flow", icon: Sparkles, color: "sage" },
-    { title: "Walking", detail: "Bring awareness along", icon: Leaf, color: "green" },
-  ];
-  const filtered = options.filter((item) => item.title.toLowerCase().includes(query.toLowerCase()));
+  const [category, setCategory] = useState("All");
+  const [selected, setSelected] = useState<(typeof meditationSessions)[number] | null>(null);
+  const [running, setRunning] = useState(false);
+  const [remaining, setRemaining] = useState(0);
+  const [finished, setFinished] = useState(false);
+
+  const categories = ["All", "Beginner", "Stress", "Focus", "Body", "Sleep", "Self-compassion"];
+  const filtered = meditationSessions.filter((session) => {
+    const matchesCategory = category === "All" || session.category === category;
+    const term = query.trim().toLowerCase();
+    return matchesCategory && (!term || (session.title + " " + session.description + " " + session.category).toLowerCase().includes(term));
+  });
+
+  useEffect(() => {
+    if (!running || remaining <= 0) return;
+    const timer = window.setInterval(() => setRemaining((value) => Math.max(0, value - 1)), 1000);
+    return () => window.clearInterval(timer);
+  }, [running, remaining]);
+
+  useEffect(() => {
+    if (running && remaining === 0 && selected) {
+      setRunning(false);
+      setFinished(true);
+    }
+  }, [running, remaining, selected]);
+
+  const openSession = (session: (typeof meditationSessions)[number]) => {
+    setSelected(session);
+    setRemaining(session.duration * 60);
+    setRunning(false);
+    setFinished(false);
+  };
+  const closeSession = () => { setSelected(null); setRunning(false); setFinished(false); };
+  const startSession = () => {
+    if (finished && selected) setRemaining(selected.duration * 60);
+    setFinished(false);
+    setRunning(true);
+  };
+  const minutes = Math.floor(remaining / 60).toString().padStart(2, "0");
+  const seconds = (remaining % 60).toString().padStart(2, "0");
+  const elapsedRatio = selected ? 1 - remaining / (selected.duration * 60) : 0;
+  const cueIndex = selected ? Math.min(selected.guidance.length - 1, Math.floor(elapsedRatio * selected.guidance.length)) : 0;
+
   return (
-    <div className="page-content inner-page">
-      <p className="eyebrow">A WORLD OF STILLNESS</p>
-      <h1>Explore <em>at your pace.</em></h1>
-      <p className="subheading">Follow a feeling. Find what meets you there.</p>
-      <label className="search-box"><Search size={18} /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="What are you looking for?" /><span>⌘ K</span></label>
-      <div className="explore-feature">
-        <div><span className="eyebrow">NOT SURE WHERE TO BEGIN?</span><h2>Start with<br /><em>how you feel.</em></h2><p>A small prompt can help you find a place to start.</p></div>
-        <span className="feature-orb"><Orb /></span>
+    <div className="page-content inner-page meditation-studio">
+      <p className="eyebrow">THE STILL MEDITATION STUDIO</p>
+      <h1>Find a little <em>stillness.</em></h1>
+      <p className="subheading">Guided moments for wherever you are, just as you are.</p>
+
+      <div className="meditation-intro">
+        <div><span className="eyebrow">A PLACE TO BEGIN</span><h2>There is no perfect way<br /><em>to be here.</em></h2><p>Choose a practice that feels right. You can pause or leave at any time.</p></div>
+        <div className="meditation-intro-art"><div className="intro-moon" /><div className="intro-land intro-land-back" /><div className="intro-land intro-land-front" /></div>
       </div>
-      <div className="section-heading"><div><p className="eyebrow">THE STILL COLLECTION</p><h2>Find your space.</h2></div></div>
-      <div className="explore-list">
-        {filtered.map((item) => {
-          const Icon = item.icon;
-          return <button className="explore-row" key={item.title}>
-            <span className={"explore-icon " + item.color}><Icon size={21} /></span>
-            <span><strong>{item.title}</strong><small>{item.detail}</small></span>
-            <ChevronRight size={17} />
-          </button>;
-        })}
-        {filtered.length === 0 && <p className="empty-note">Nothing here just yet. Try another search.</p>}
+
+      <div className="meditation-library-heading">
+        <div><p className="eyebrow">THE COLLECTION</p><h2>Practices for this moment</h2></div>
+        <span className="session-count">{filtered.length} {filtered.length === 1 ? "practice" : "practices"}</span>
       </div>
+      <label className="search-box meditation-search"><Search size={18} /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by feeling or practice" aria-label="Search meditation practices" /></label>
+      <div className="meditation-filters" aria-label="Filter practices">
+        {categories.map((item) => <button key={item} className={category === item ? "meditation-filter active" : "meditation-filter"} onClick={() => setCategory(item)} aria-pressed={category === item}>{item}</button>)}
+      </div>
+
+      <div className="meditation-grid">
+        {filtered.map((session) => (
+          <button className="meditation-card" key={session.id} onClick={() => openSession(session)}>
+            <span className={"meditation-art art-" + session.image}><span className="meditation-art-label">{session.category.toUpperCase()}</span><span className="meditation-play"><Play size={16} fill="currentColor" /></span></span>
+            <span className="meditation-card-copy"><span className="meditation-card-meta">{session.duration} MIN · {session.intention.toUpperCase()}</span><strong>{session.title}</strong><small>{session.description}</small></span>
+          </button>
+        ))}
+        {filtered.length === 0 && <p className="empty-note">No practices match that search. Try another word or category.</p>}
+      </div>
+
+      <p className="meditation-note">These are quiet, text-guided practices with a gentle timer. Audio narration will arrive in a later phase.</p>
+
+      {selected && <div className="modal-backdrop meditation-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeSession(); }}>
+        <section className="meditation-player" role="dialog" aria-modal="true" aria-labelledby="player-title">
+          <button className="modal-close" onClick={closeSession} aria-label="Close practice"><X size={18} /></button>
+          <div className={"player-art art-" + selected.image}><span className="player-art-wordmark">STILL.</span><div className="player-art-orb"><Orb /></div></div>
+          <div className="player-content">
+            <p className="eyebrow">{selected.category.toUpperCase()} · {selected.duration} MINUTES</p>
+            <h2 id="player-title">{finished ? "A moment well spent." : selected.title}</h2>
+            <p className="player-description">{finished ? "Take your time returning. There is no need to rush." : selected.description}</p>
+            <div className="player-guidance">{finished ? "Notice how you feel. Carry only what you need from this moment." : running ? selected.guidance[cueIndex] : "When you're ready, settle in and begin. Read each gentle cue at your own pace."}</div>
+            <div className="player-timer" aria-live="off">{finished ? "00:00" : minutes + ":" + seconds}</div>
+            <div className="player-progress"><span style={{ width: (elapsedRatio * 100) + "%" }} /></div>
+            <div className="player-actions">
+              <button className="button button-secondary" onClick={() => { setRunning(false); setRemaining(selected.duration * 60); setFinished(false); }}>Restart</button>
+              <button className="button button-primary" onClick={finished ? closeSession : running ? () => setRunning(false) : startSession}>{finished ? "Close practice" : running ? "Pause gently" : remaining === selected.duration * 60 ? "Begin practice" : "Continue"}</button>
+            </div>
+            <p className="player-footnote">{running ? "Let the timer be a gentle companion, not a goal." : "You can stop whenever you need to."}</p>
+          </div>
+        </section>
+      </div>}
     </div>
   );
 }
