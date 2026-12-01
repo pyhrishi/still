@@ -348,43 +348,99 @@ function ExploreView() {
   );
 }
 
+type BreathPattern = "Box breathing" | "Equal breathing" | "Longer exhale";
+
+const breathPatterns: Record<BreathPattern, { phases: { label: string; seconds: number }[]; note: string }> = {
+  "Box breathing": { phases: [{ label: "Breathe in", seconds: 4 }, { label: "Hold gently", seconds: 4 }, { label: "Breathe out", seconds: 4 }, { label: "Rest softly", seconds: 4 }], note: "An even four-part rhythm. Skip the holds whenever they do not feel comfortable." },
+  "Equal breathing": { phases: [{ label: "Breathe in", seconds: 4 }, { label: "Breathe out", seconds: 4 }], note: "A simple, even rhythm with no breath holds." },
+  "Longer exhale": { phases: [{ label: "Breathe in", seconds: 4 }, { label: "Breathe out slowly", seconds: 6 }], note: "A gentle longer exhale. Let the breath remain natural; shorten the count if needed." },
+};
+
 function BreatheView() {
   const [active, setActive] = useState(false);
-  const [pattern, setPattern] = useState("Box breathing");
-  const [phase, setPhase] = useState("Ready when you are");
+  const [pattern, setPattern] = useState<BreathPattern>("Equal breathing");
+  const [duration, setDuration] = useState(3);
+  const [elapsed, setElapsed] = useState(0);
+  const [phaseIndex, setPhaseIndex] = useState(0);
+  const [phaseElapsed, setPhaseElapsed] = useState(0);
+  const [finished, setFinished] = useState(false);
+  const phases = breathPatterns[pattern].phases;
+  const phase = phases[phaseIndex];
+  const remaining = Math.max(0, duration * 60 - elapsed);
+
   useEffect(() => {
-    if (!active) { setPhase("Ready when you are"); return; }
-    const phases = ["Breathe in", "Hold gently", "Breathe out", "Rest"];
-    let index = 0;
-    setPhase(phases[index]);
+    if (!active) return;
     const timer = window.setInterval(() => {
-      index = (index + 1) % phases.length;
-      setPhase(phases[index]);
-    }, 4000);
+      setElapsed((value) => Math.min(duration * 60, value + 1));
+      setPhaseElapsed((value) => {
+        if (value + 1 >= phases[phaseIndex].seconds) {
+          setPhaseIndex((index) => (index + 1) % phases.length);
+          return 0;
+        }
+        return value + 1;
+      });
+    }, 1000);
     return () => window.clearInterval(timer);
-  }, [active, pattern]);
+  }, [active, duration, phaseIndex, phases]);
+
+  useEffect(() => {
+    if (active && elapsed >= duration * 60) {
+      setActive(false);
+      setFinished(true);
+    }
+  }, [active, elapsed, duration]);
+
+  const reset = () => { setActive(false); setElapsed(0); setPhaseIndex(0); setPhaseElapsed(0); setFinished(false); };
+  const selectPattern = (value: BreathPattern) => { setPattern(value); reset(); };
+  const minutes = Math.floor(remaining / 60).toString().padStart(2, "0");
+  const seconds = (remaining % 60).toString().padStart(2, "0");
+  const phaseProgress = phase ? phaseElapsed / phase.seconds : 0;
+
   return (
-    <div className="page-content breathe-page">
-      <p className="eyebrow">RETURN TO YOURSELF</p>
-      <h1>Just <em>breathe.</em></h1>
-      <p className="subheading">Nothing to fix. Nowhere else to be.</p>
-      <div className={active ? "breath-stage breathing" : "breath-stage"}>
-        <div className="breath-rings"><span /><span /><span /></div>
-        <Orb />
-        <div className="breath-phase"><strong>{phase}</strong><small>{active ? "Follow a rhythm that feels comfortable" : "A small pause is enough"}</small></div>
-      </div>
-      <div className="breath-controls">
-        <p className="eyebrow">CHOOSE YOUR RHYTHM</p>
-        <div className="pattern-options">
-          {["Box breathing", "Equal breathing", "Free breathing"].map((item) => (
-            <button key={item} className={pattern === item ? "pattern-chip active" : "pattern-chip"} onClick={() => { setPattern(item); setActive(false); }}>{item}</button>
-          ))}
+    <div className="page-content breathe-page breath-studio">
+      <p className="eyebrow">THE STILL BREATHING STUDIO</p>
+      <h1>Come back to <em>yourself.</em></h1>
+      <p className="subheading">A small rhythm to meet this moment. Nothing to force.</p>
+
+      <section className={"breath-experience " + (active ? "is-active" : "")} aria-label="Breathing practice">
+        <div className="breath-experience-top"><span className="eyebrow">YOUR BREATHING SPACE</span><span className="breath-session-time">{finished ? "COMPLETE" : minutes + ":" + seconds + " LEFT"}</span></div>
+        <div className={"breath-stage " + (active ? "breathing" : "") + (phaseIndex % 2 === 0 ? " breath-in-phase" : " breath-out-phase")}>
+          <div className="breath-rings"><span /><span /><span /></div>
+          <div className="breath-orb-wrap"><Orb /></div>
+          <div className="breath-phase" aria-live="polite">
+            <strong>{finished ? "Beautifully done." : active ? phase.label : "Ready when you are"}</strong>
+            <small>{finished ? "Take a moment before returning." : active ? "Follow the circle. Keep your breath easy." : "Choose a rhythm, then begin whenever you feel ready."}</small>
+          </div>
         </div>
-        <button className="button button-primary breath-start" onClick={() => setActive(!active)}>
-          {active ? <><span className="pause-symbol">Ⅱ</span> Pause gently</> : <><Play size={16} fill="currentColor" /> Begin breathing</>}
-        </button>
-        <p className="breath-safety">Let your breath stay comfortable. Stop whenever you need to.</p>
-      </div>
+        <div className="breath-phase-progress" aria-hidden="true"><span style={{ width: (phaseProgress * 100) + "%" }} /></div>
+        <div className="breath-experience-controls">
+          <button className="button button-secondary" onClick={reset}>Start over</button>
+          <button className="button button-primary" onClick={() => { if (finished) reset(); else setActive((value) => !value); }}>
+            {finished ? "Another moment" : active ? "Pause gently" : <><Play size={16} fill="currentColor" /> {elapsed ? "Continue" : "Begin breathing"}</>}
+          </button>
+        </div>
+      </section>
+
+      <section className="breath-settings">
+        <div className="breath-setting-group">
+          <p className="eyebrow">CHOOSE YOUR RHYTHM</p>
+          <div className="breath-pattern-grid">
+            {(["Equal breathing", "Longer exhale", "Box breathing"] as BreathPattern[]).map((item) => (
+              <button key={item} className={pattern === item ? "breath-pattern selected" : "breath-pattern"} onClick={() => selectPattern(item)} aria-pressed={pattern === item} disabled={active}>
+                <strong>{item}</strong><small>{item === "Equal breathing" ? "4 in · 4 out" : item === "Longer exhale" ? "4 in · 6 out" : "4 · 4 · 4 · 4"}</small>
+              </button>
+            ))}
+          </div>
+          <p className="breath-pattern-note">{breathPatterns[pattern].note}</p>
+        </div>
+        <div className="breath-setting-group breath-duration-group">
+          <p className="eyebrow">HOW LONG WOULD FEEL GOOD?</p>
+          <div className="breath-duration-options">
+            {[1, 3, 5].map((value) => <button key={value} className={duration === value ? "duration-choice selected" : "duration-choice"} onClick={() => { setDuration(value); reset(); }} aria-pressed={duration === value} disabled={active}>{value} min</button>)}
+          </div>
+        </div>
+      </section>
+      <p className="breath-safety breath-safety-card"><Heart size={16} /> Keep breathing naturally and comfortably. There is no need to take deep breaths or hold your breath. Stop if you feel dizzy, short of breath or uncomfortable. You can simply sit and notice your surroundings instead.</p>
     </div>
   );
 }
