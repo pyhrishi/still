@@ -12,13 +12,13 @@ body { font-family: var(--font-ui); -webkit-font-smoothing: antialiased; }
 button, input, textarea { font: inherit; }
 button { cursor: pointer; }
 button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.app-shell, .boot-screen {
+.app-shell, .onboarding, .boot-screen {
   --bg: #111311; --surface: #191D1A; --raised: #242A25; --soft: #202521;
   --text: #F0EEE7; --muted: #A6ACA3; --quiet: #818980; --border: #303730;
   --accent: #D7A77D; --accent-soft: #A9C1A9; --danger: #D58F86;
   min-height: 100vh; min-height: 100dvh; background: var(--bg); color: var(--text);
 }
-.app-shell[data-theme="light"], .boot-screen[data-theme="light"] {
+.app-shell[data-theme="light"], .onboarding[data-theme="light"], .boot-screen[data-theme="light"] {
   --bg: #F7F5EF; --surface: #FFFFFF; --raised: #ECEBE3; --soft: #F1F0E9;
   --text: #252A25; --muted: #747B73; --quiet: #858B83; --border: #E1E0D7;
   --accent: #B77D5D; --accent-soft: #829782; --danger: #B6534D;
