@@ -476,3 +476,55 @@ h1 em, h2 em { font-family: var(--font-display); font-weight: 400; letter-spacin
   .meditation-grid { grid-template-columns: 1fr; }
   .meditation-art { height: 160px; }
 }
+
+
+/* Phase 07 — Breathing Studio */
+.breath-studio { max-width: 980px; }
+.breath-studio > h1 { margin-bottom: 0; }
+.breath-experience { margin-top: 28px; padding: 19px 24px 22px; border: 1px solid var(--border); background: var(--surface); }
+.breath-experience-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.breath-experience-top .eyebrow { margin: 0; }
+.breath-session-time { color: var(--quiet); font-size: 9px; letter-spacing: .13em; font-variant-numeric: tabular-nums; }
+.breath-experience .breath-stage { min-height: 360px; margin: 0; }
+.breath-stage .breath-orb-wrap { position: absolute; z-index: 2; display: grid; place-items: center; width: 160px; height: 160px; transition: transform 4s ease-in-out; }
+.breath-stage.breathing.breath-in-phase .breath-orb-wrap { transform: scale(1.16); }
+.breath-stage.breathing.breath-out-phase .breath-orb-wrap { transform: scale(.82); }
+.breath-stage .breath-phase { z-index: 3; top: calc(50% + 115px); width: min(90%, 360px); }
+.breath-stage .breath-phase strong { font-size: 20px; }
+.breath-stage .breath-phase small { max-width: 300px; }
+.breath-phase-progress { height: 2px; background: var(--raised); overflow: hidden; }
+.breath-phase-progress span { display: block; height: 100%; background: var(--accent); transition: width .8s linear; }
+.breath-experience-controls { display: flex; justify-content: center; gap: 10px; padding-top: 19px; }
+.breath-experience-controls .button { min-width: 145px; }
+.breath-settings { display: grid; grid-template-columns: 1.4fr .8fr; gap: 24px; margin-top: 24px; }
+.breath-setting-group { min-width: 0; }
+.breath-setting-group > .eyebrow { margin-bottom: 11px; }
+.breath-pattern-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.breath-pattern { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; min-height: 69px; padding: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); text-align: left; }
+.breath-pattern strong { font-size: 11px; font-weight: 500; }
+.breath-pattern small { color: var(--quiet); font-size: 9px; }
+.breath-pattern.selected, .duration-choice.selected { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.breath-pattern:disabled, .duration-choice:disabled { opacity: .55; cursor: not-allowed; }
+.breath-pattern-note { margin: 10px 0 0; color: var(--quiet); font-size: 10px; line-height: 1.6; }
+.breath-duration-options { display: flex; gap: 8px; }
+.duration-choice { min-width: 62px; padding: 11px 13px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 10px; }
+.breath-safety-card { display: flex; align-items: flex-start; gap: 10px; margin-top: 24px; padding: 15px 17px; border: 1px solid var(--border); background: var(--soft); color: var(--muted); font-size: 10px; line-height: 1.7; }
+.breath-safety-card svg { flex: 0 0 auto; margin-top: 1px; color: var(--accent); }
+@media (max-width: 760px) {
+  .breath-experience { margin-top: 22px; padding: 15px 14px 17px; }
+  .breath-experience .breath-stage { min-height: 315px; }
+  .breath-stage .breath-orb-wrap { transform: scale(.78); }
+  .breath-stage.breathing.breath-in-phase .breath-orb-wrap { transform: scale(.9); }
+  .breath-stage.breathing.breath-out-phase .breath-orb-wrap { transform: scale(.68); }
+  .breath-stage .breath-phase { top: calc(50% + 94px); }
+  .breath-stage .breath-phase strong { font-size: 18px; }
+  .breath-experience-controls .button { min-width: 0; flex: 1; }
+  .breath-settings { grid-template-columns: 1fr; gap: 21px; }
+  .breath-pattern-grid { gap: 6px; }
+  .breath-pattern { min-height: 66px; padding: 10px 8px; }
+  .breath-pattern strong { font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .breath-stage .breath-orb-wrap { transition: none; }
+  .breath-phase-progress span { transition: none; }
+}
