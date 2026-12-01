@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
-  AudioLines,
   Check,
   ChevronRight,
   CloudMoon,
@@ -240,7 +239,7 @@ function HomeView({ onNavigate, interests }: { onNavigate: (tab: Tab) => void; i
 }
 
 const meditationSessions = [
-  { id: "arrive", title: "Arrive as you are", category: "Beginner", duration: 3, description: "A gentle first step into stillness.", image: "dawn", guidance: ["Find a position that feels easy. Let your hands rest.", "Notice the places where your body meets the surface beneath you.", "There is nothing to solve in this moment. Let yourself simply be here.", "When you're ready, notice the room around you and return gently."], intention: "Settle in" },
+  { id: "arrive", title: "Arrive as you are", category: "Beginner", duration: 3, description: "A gentle first step into stillness.", image: "dawn", guidance: ["Find a position that feels easy. Let your hands rest.", "Notice the places where your body meets the surface beneath you.", "There is nothing to solve in this moment. Let yourself simply be here.", "When you&apos;re ready, notice the room around you and return gently."], intention: "Settle in" },
   { id: "reset", title: "A softer reset", category: "Stress", duration: 5, description: "Set down some of the weight you're carrying.", image: "dusk", guidance: ["Allow your eyes to close, or soften your gaze.", "Notice what is here without needing to change it.", "With each exhale, imagine making a little more room.", "You do not have to carry everything all at once.", "Take one unhurried breath before returning."], intention: "Find calm" },
   { id: "body", title: "A kind body scan", category: "Body", duration: 10, description: "Move your attention through the body with curiosity.", image: "body", guidance: ["Bring attention to your feet. Notice sensation, or the absence of it.", "Let awareness travel slowly through your legs and hips.", "Notice the movement of your belly as you breathe.", "Soften around the shoulders, jaw and eyes if that feels comfortable.", "Sense the body as a whole. Nothing needs to be perfect."], intention: "Reconnect" },
   { id: "focus", title: "One thing at a time", category: "Focus", duration: 7, description: "A steady place to return your attention.", image: "focus", guidance: ["Choose one gentle anchor: the breath, a sound, or a point of contact.", "Rest your attention there without gripping tightly.", "When the mind wanders, notice it kindly and begin again.", "Each return is the practice. There is no need to get it right.", "Take this steadiness with you into one next thing."], intention: "Find focus" },
@@ -496,7 +495,7 @@ function SleepView({ onBack, onReflect }: { onBack: () => void; onReflect: () =>
         <div className="sleep-player-actions"><button className="button button-secondary" onClick={reset}>Restart</button><button className="button button-primary" onClick={() => { if (finished) reset(); else if (running) setRunning(false); else { if (!remaining) setRemaining(duration * 60); setFinished(false); setRunning(true); } }}>{finished ? "Another quiet moment" : running ? "Pause gently" : remaining ? "Continue" : "Begin wind-down"}</button></div>
         <p className="sleep-player-note">This is a quiet, text-guided wind-down. It does not play audio or monitor your sleep.</p>
       </section>
-      <section className="sleep-preparation"><div><p className="eyebrow">A LITTLE PREPARATION</p><h2>Make the room feel like rest.</h2><p>Dim a light, put tomorrow's to-dos somewhere safe, and let your device rest when you're ready.</p></div><div className="sleep-prep-list"><span><Check size={15} /> Lower the lights</span><span><Check size={15} /> Find a comfortable temperature</span><span><Check size={15} /> Give yourself a screen-free pause</span></div></section>
+      <section className="sleep-preparation"><div><p className="eyebrow">A LITTLE PREPARATION</p><h2>Make the room feel like rest.</h2><p>Dim a light, put tomorrow&apos;s to-dos somewhere safe, and let your device rest when you're ready.</p></div><div className="sleep-prep-list"><span><Check size={15} /> Lower the lights</span><span><Check size={15} /> Find a comfortable temperature</span><span><Check size={15} /> Give yourself a screen-free pause</span></div></section>
       <div className="sleep-bottom-links"><button onClick={onReflect}><Leaf size={16} /> Leave a thought in your journal <ArrowRight size={15} /></button><button onClick={onBack}><Compass size={16} /> Explore meditation practices <ArrowRight size={15} /></button></div>
     </div>
   );
