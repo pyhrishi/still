@@ -155,102 +155,87 @@ function Onboarding({
   );
 }
 
-function HomeView({ onNavigate }: { onNavigate: (tab: Tab) => void }) {
+function HomeView({ onNavigate, interests }: { onNavigate: (tab: Tab) => void; interests: string[] }) {
+  const [checkIn, setCheckIn] = useState<string | null>(null);
+  const today = new Intl.DateTimeFormat("en", { weekday: "long", month: "long", day: "numeric" }).format(new Date());
+  const dateKey = new Intl.DateTimeFormat("en-CA").format(new Date());
+
+  useEffect(() => {
+    try { setCheckIn(localStorage.getItem("still-checkin-" + dateKey)); } catch {}
+  }, [dateKey]);
+
+  const moods = [
+    { label: "Calm", icon: Sun },
+    { label: "A little tense", icon: Wind },
+    { label: "Low energy", icon: Moon },
+    { label: "A lot on my mind", icon: Heart },
+  ];
+  const hour = new Date().getHours();
+  const suggestion = checkIn === "Low energy"
+    ? { title: "Rest without rushing", detail: "A gentle wind-down", duration: "6 min", tab: "Explore" as Tab, action: "Find a softer moment" }
+    : checkIn === "A little tense" || checkIn === "A lot on my mind"
+      ? { title: "Come back to your breath", detail: "A guided breathing pause", duration: "4 min", tab: "Breathe" as Tab, action: "Begin breathing" }
+      : hour >= 20 || interests.includes("Sleep better")
+        ? { title: "Ease into the evening", detail: "A quiet transition toward rest", duration: "8 min", tab: "Explore" as Tab, action: "Explore sleep" }
+        : interests.includes("Find focus")
+          ? { title: "Find a gentle flow", detail: "A little space for focused attention", duration: "5 min", tab: "Explore" as Tab, action: "Find your focus" }
+          : { title: "Let the day settle", detail: "A simple guided breathing practice", duration: "5 min", tab: "Breathe" as Tab, action: "Begin your moment" };
+
+  const chooseMood = (mood: string) => {
+    setCheckIn(mood);
+    try { localStorage.setItem("still-checkin-" + dateKey, mood); } catch {}
+  };
+
   return (
-    <div className="page-content home-content">
+    <div className="page-content home-content home-sanctuary">
       <div className="greeting-row">
         <div>
-          <p className="eyebrow">{new Intl.DateTimeFormat("en", { weekday: "long", month: "long", day: "numeric" }).format(new Date()).toUpperCase()}</p>
-          <h1>Find your <em>stillness.</em></h1>
-          <p className="subheading">A little space can change the shape of a day.</p>
+          <p className="eyebrow">{today.toUpperCase()}</p>
+          <h1>Welcome to your <em>stillness.</em></h1>
+          <p className="subheading">You don't need to arrive as anyone but yourself.</p>
         </div>
         <button className="icon-button companion-button" aria-label="Open your companion" onClick={() => onNavigate("Explore")}>
           <Sparkles size={19} />
         </button>
       </div>
 
-      <section className="hero-experience">
-        <div className="hero-backdrop">
-          <div className="hero-sun" />
-          <div className="hero-horizon" />
-          <div className="hero-mountain mountain-back" />
-          <div className="hero-mountain mountain-front" />
-          <div className="hero-water" />
-          <div className="hero-grain" />
+      <section className="home-checkin" aria-labelledby="checkin-title">
+        <div className="checkin-heading">
+          <div><p className="eyebrow">A SMALL CHECK-IN</p><h2 id="checkin-title">How are you arriving today?</h2></div>
+          {checkIn && <span className="checkin-saved"><Check size={13} /> Noted</span>}
         </div>
-        <div className="hero-topline">
-          <span className="hero-kicker"><span className="live-dot" /> A MOMENT FOR YOU</span>
-          <span className="hero-index">01 / 04</span>
+        <div className="mood-options">
+          {moods.map(({ label, icon: Icon }) => (
+            <button key={label} className={checkIn === label ? "mood-option selected" : "mood-option"} onClick={() => chooseMood(label)} aria-pressed={checkIn === label}>
+              <Icon size={17} strokeWidth={1.7} /><span>{label}</span>
+            </button>
+          ))}
         </div>
-        <div className="hero-copy">
-          <p className="hero-overline">A GENTLE RESET</p>
-          <h2>Let the day<br /><em>settle.</em></h2>
-          <p>Ease out of the noise with a few quiet minutes to yourself.</p>
-          <button className="hero-play" onClick={() => onNavigate("Breathe")}>
-            <span className="play-disc"><Play size={15} fill="currentColor" /></span>
-            <span><strong>Begin your moment</strong><small>5 min · Guided breathing</small></span>
-            <ArrowDownRight size={19} className="hero-arrow" />
-          </button>
-        </div>
-        <div className="hero-orb"><Orb /></div>
+        <p className="checkin-note">{checkIn ? "Thank you for checking in. Your space will meet you where you are." : "No need to explain. Choose what feels closest, or simply leave it blank."}</p>
       </section>
 
-      <section className="quick-section">
-        <div className="section-heading">
-          <div><p className="eyebrow">START WHERE YOU ARE</p><h2>A moment for...</h2></div>
-          <button className="quiet-link" onClick={() => onNavigate("Explore")}>Explore all <ArrowRight size={14} /></button>
+      <section className="home-recommendation" aria-label="Suggested practice">
+        <div className="recommendation-art">
+          <div className="recommendation-sun" /><div className="recommendation-horizon" /><div className="recommendation-orb"><Orb /></div>
+          <span className="recommendation-label"><span className="live-dot" /> A MOMENT FOR YOU</span>
         </div>
-        <div className="quick-grid">
-          <button className="quick-item" onClick={() => onNavigate("Breathe")}>
-            <span className="quick-icon breathe-icon"><Wind size={21} /></span>
-            <span><strong>Breathing</strong><small>Find your rhythm</small></span>
-            <ChevronRight size={16} />
-          </button>
-          <button className="quick-item" onClick={() => onNavigate("Explore")}>
-            <span className="quick-icon sleep-icon"><MoonStar size={21} /></span>
-            <span><strong>Sleep</strong><small>Ease into rest</small></span>
-            <ChevronRight size={16} />
-          </button>
-          <button className="quick-item" onClick={() => onNavigate("Reflect")}>
-            <span className="quick-icon reflect-icon"><Leaf size={21} /></span>
-            <span><strong>Reflect</strong><small>Clear a little space</small></span>
-            <ChevronRight size={16} />
-          </button>
-          <button className="quick-item" onClick={() => onNavigate("Explore")}>
-            <span className="quick-icon sound-icon"><AudioLines size={21} /></span>
-            <span><strong>Sound</strong><small>Set the atmosphere</small></span>
-            <ChevronRight size={16} />
-          </button>
+        <div className="recommendation-copy">
+          <p className="eyebrow">A GENTLE PLACE TO BEGIN · {suggestion.duration.toUpperCase()}</p>
+          <h2>{suggestion.title.split(" ").slice(0, -2).join(" ")} <em>{suggestion.title.split(" ").slice(-2).join(" ")}</em></h2>
+          <p>{suggestion.detail}. No goals to meet. Just a few minutes for yourself.</p>
+          <button className="button button-primary" onClick={() => onNavigate(suggestion.tab)}>{suggestion.action} <ArrowRight size={16} /></button>
         </div>
       </section>
 
-      <section className="continue-section">
-        <div className="section-heading">
-          <div><p className="eyebrow">A LITTLE MORE STILL</p><h2>Explore the feeling.</h2></div>
-          <button className="quiet-link" onClick={() => onNavigate("Explore")}>Discover <ArrowRight size={14} /></button>
-        </div>
-        <div className="editorial-grid">
-          <button className="editorial-card editorial-card-one" onClick={() => onNavigate("Explore")}>
-            <span className="editorial-art art-morning"><span className="art-glow" /></span>
-            <span className="editorial-meta">01 · MEDITATION</span>
-            <strong>The art of beginning again</strong>
-            <small>8 min · A gentle morning practice</small>
-          </button>
-          <button className="editorial-card editorial-card-two" onClick={() => onNavigate("Explore")}>
-            <span className="editorial-art art-evening"><span className="art-moon" /></span>
-            <span className="editorial-meta">02 · SOUND</span>
-            <strong>Somewhere, it is raining</strong>
-            <small>30 min · An ambient soundscape</small>
-          </button>
+      <section className="home-pathways">
+        <div className="section-heading"><div><p className="eyebrow">FOLLOW WHAT YOU NEED</p><h2>Choose your space.</h2></div></div>
+        <div className="pathway-grid">
+          <button className="pathway-item" onClick={() => onNavigate("Breathe")}><span className="pathway-icon breathe-icon"><Wind size={20} /></span><span><strong>Breathe</strong><small>Find your rhythm</small></span><ChevronRight size={16} /></button>
+          <button className="pathway-item" onClick={() => onNavigate("Explore")}><span className="pathway-icon sleep-icon"><MoonStar size={20} /></span><span><strong>Rest</strong><small>Sleep and sound</small></span><ChevronRight size={16} /></button>
+          <button className="pathway-item" onClick={() => onNavigate("Reflect")}><span className="pathway-icon reflect-icon"><Leaf size={20} /></span><span><strong>Reflect</strong><small>Make room within</small></span><ChevronRight size={16} /></button>
         </div>
       </section>
-
-      <section className="ritual-strip">
-        <div className="ritual-symbol"><Sun size={21} /></div>
-        <div><p className="eyebrow">YOUR DAILY RITUAL</p><strong>A softer start</strong><small>3 small moments · About 10 minutes</small></div>
-        <button className="round-arrow" onClick={() => onNavigate("You")} aria-label="View rituals"><ArrowRight size={18} /></button>
-      </section>
-      <div className="home-footnote">There is no behind. There is only here.</div>
+      <p className="home-footnote">There is no behind. There is only here.</p>
     </div>
   );
 }
@@ -465,7 +450,7 @@ export default function StillApp() {
               </div>
             </header>
             <div className="mobile-greeting">{greeting}, welcome back.</div>
-            {tab === "Home" && <HomeView onNavigate={setTab} />}
+            {tab === "Home" && <HomeView onNavigate={setTab} interests={interests} />}
             {tab === "Explore" && <ExploreView />}
             {tab === "Breathe" && <BreatheView />}
             {tab === "Reflect" && <ReflectView />}
