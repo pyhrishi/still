@@ -51,7 +51,7 @@ Make Home the calm, useful starting point for a personal sanctuary. The screen s
 - [x] Responsive styles for mobile and desktop.
 - [ ] Production build and deployment verification.
 - [ ] Manual iOS Safari, Android and desktop browser QA.
-- [ ] Expand reset to include date-keyed check-ins during platform hardening.
+- [x] Expanded full sanctuary reset to remove all date-keyed check-ins.
 
 ## Boundaries
 This phase does not implement meditation content, audio playback, sleep content, AI inference, accounts, cloud sync, analytics, or clinical guidance. Those belong to later phases and must preserve explicit consent and local-first privacy.
