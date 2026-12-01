@@ -82,7 +82,7 @@ function Onboarding({
   };
 
   return (
-    <main className="onboarding">
+    <main className="onboarding" data-theme={theme}>
       <header className="onboarding-top">
         <Wordmark />
         <div className="theme-switch" aria-label="Choose appearance">
