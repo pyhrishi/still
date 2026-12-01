@@ -398,7 +398,6 @@ export default function StillApp() {
   const [onboarded, setOnboarded] = useState<boolean | null>(null);
   const [tab, setTab] = useState<Tab>("Home");
   const [interests, setInterests] = useState<string[]>([]);
-  const [mobileMenu, setMobileMenu] = useState(false);
 
   useEffect(() => {
     try {
