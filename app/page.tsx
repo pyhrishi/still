@@ -351,6 +351,7 @@ function YouView({ theme, setTheme, interests }: { theme: Theme; setTheme: (t: T
   const reset = () => {
     try {
       ["still-onboarded", "still-theme", "still-interests", "still-journal-draft"].forEach((key) => localStorage.removeItem(key));
+      Object.keys(localStorage).filter((key) => key.startsWith("still-checkin-")).forEach((key) => localStorage.removeItem(key));
     } catch {}
     window.location.reload();
   };
