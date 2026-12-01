@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
-  ArrowDownRight,
   ArrowRight,
   AudioLines,
   Check,
@@ -192,7 +191,7 @@ function HomeView({ onNavigate, interests }: { onNavigate: (tab: Tab) => void; i
         <div>
           <p className="eyebrow">{today.toUpperCase()}</p>
           <h1>Welcome to your <em>stillness.</em></h1>
-          <p className="subheading">You don't need to arrive as anyone but yourself.</p>
+          <p className="subheading">You don&apos;t need to arrive as anyone but yourself.</p>
         </div>
         <button className="icon-button companion-button" aria-label="Open your companion" onClick={() => onNavigate("Explore")}>
           <Sparkles size={19} />
