@@ -390,3 +390,89 @@ h1 em, h2 em { font-family: var(--font-display); font-weight: 400; letter-spacin
 @media (prefers-reduced-motion: reduce) {
   .pathway-item:hover { transform: none; }
 }
+
+
+/* Phase 06 — Meditation Studio */
+.meditation-studio { max-width: 1000px; }
+.meditation-studio > h1 { margin-bottom: 0; }
+.meditation-intro { display: grid; grid-template-columns: 1fr .9fr; min-height: 235px; margin: 30px 0 42px; overflow: hidden; background: var(--surface); border: 1px solid var(--border); }
+.meditation-intro > div:first-child { align-self: center; padding: 28px 32px; }
+.meditation-intro .eyebrow { margin-bottom: 12px; }
+.meditation-intro h2 { font-size: 34px; line-height: 1.02; font-weight: 400; letter-spacing: -.035em; margin: 0; }
+.meditation-intro h2 em { color: var(--accent); }
+.meditation-intro p:not(.eyebrow) { max-width: 290px; margin: 12px 0 0; color: var(--muted); font-size: 11px; line-height: 1.7; }
+.meditation-intro-art { position: relative; overflow: hidden; background: linear-gradient(145deg, #1e3234, #62776d 58%, #c1a07d); }
+.intro-moon { position: absolute; width: 94px; height: 94px; border-radius: 50%; right: 27%; top: 17%; background: radial-gradient(circle at 35% 30%, #f7e8cf, #d6b48e 72%); box-shadow: 0 0 65px #f0d7b277; }
+.intro-land { position: absolute; left: -10%; right: -10%; bottom: -10%; height: 58%; border-radius: 50% 50% 0 0; }
+.intro-land-back { background: linear-gradient(120deg, #61776b, #304a43); transform: rotate(-8deg); bottom: 4%; }
+.intro-land-front { background: linear-gradient(130deg, #2d4a43, #182e2b); transform: rotate(7deg); height: 42%; bottom: -17%; }
+.meditation-library-heading { display: flex; align-items: end; justify-content: space-between; gap: 15px; }
+.meditation-library-heading .eyebrow { margin-bottom: 7px; }
+.meditation-library-heading h2 { margin: 0; font-size: 24px; font-weight: 400; letter-spacing: -.03em; }
+.session-count { color: var(--quiet); font-size: 10px; padding-bottom: 4px; white-space: nowrap; }
+.meditation-search { margin: 19px 0 13px; }
+.meditation-filters { display: flex; gap: 7px; overflow-x: auto; padding: 2px 0 13px; scrollbar-width: none; }
+.meditation-filters::-webkit-scrollbar { display: none; }
+.meditation-filter { flex: 0 0 auto; padding: 8px 12px; border: 1px solid var(--border); background: transparent; color: var(--muted); font-size: 10px; border-radius: 30px; }
+.meditation-filter.active { color: var(--accent); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.meditation-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 16px; margin-top: 9px; }
+.meditation-card { display: block; min-width: 0; padding: 0; border: 0; background: transparent; color: var(--text); text-align: left; }
+.meditation-art { display: block; height: 150px; position: relative; overflow: hidden; isolation: isolate; }
+.meditation-art::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, #111a1a55, transparent 70%); }
+.art-dawn { background: linear-gradient(145deg, #b9a58a, #829889 55%, #3d5950); }
+.art-dawn::after { content: ""; position: absolute; width: 80px; height: 80px; right: 23%; top: 20%; border-radius: 50%; background: #f1d7ad; box-shadow: 0 0 55px #f2d6a788; }
+.art-dusk { background: linear-gradient(145deg, #26394a, #6c7774 58%, #b18a6d); }
+.art-dusk::after { content: ""; position: absolute; width: 65px; height: 65px; right: 25%; top: 20%; border-radius: 50%; background: #e5d6ba; box-shadow: 0 0 45px #e5d6ba88; }
+.art-body { background: linear-gradient(145deg, #776f83, #b09b8e 60%, #e0c8a6); }
+.art-body::after { content: ""; position: absolute; width: 120px; height: 120px; left: 35%; top: 28%; border: 1px solid #fff7; border-radius: 50%; box-shadow: 0 0 0 18px #ffffff12, 0 0 0 38px #ffffff0c; }
+.art-focus { background: linear-gradient(145deg, #1f3c3c, #54756c 60%, #b6a07d); }
+.art-focus::after { content: ""; position: absolute; width: 90px; height: 90px; left: 38%; top: 16%; border: 1px solid #f5e4c788; border-radius: 50%; box-shadow: 0 0 0 15px #f5e4c71a, 0 0 0 30px #f5e4c710; }
+.art-kindness { background: linear-gradient(145deg, #594d55, #a67d75 60%, #d4b08b); }
+.art-kindness::after { content: "✳"; position: absolute; font-size: 100px; line-height: 1; color: #f5ddc688; right: 22%; top: 13%; }
+.art-night { background: linear-gradient(145deg, #121e35, #39475d 60%, #777c83); }
+.art-night::after { content: ""; position: absolute; width: 75px; height: 75px; right: 25%; top: 17%; border-radius: 50%; background: #e5dfca; box-shadow: 0 0 50px #e5dfca66; }
+.meditation-art-label { position: absolute; z-index: 1; left: 13px; top: 12px; color: #fff; font-size: 8px; letter-spacing: .14em; }
+.meditation-play { position: absolute; z-index: 2; right: 12px; bottom: 12px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #f5eee2; color: #26332d; transition: transform .2s; }
+.meditation-card:hover .meditation-play { transform: scale(1.08); }
+.meditation-card-copy { display: flex; flex-direction: column; padding: 12px 1px 0; }
+.meditation-card-meta { color: var(--quiet); font-size: 8px; letter-spacing: .13em; margin-bottom: 7px; }
+.meditation-card-copy strong { font-family: var(--font-display); font-size: 22px; font-weight: 400; line-height: 1.1; }
+.meditation-card-copy small { margin-top: 6px; color: var(--muted); font-size: 10px; line-height: 1.5; }
+.meditation-note { margin: 34px 0 0; padding: 14px 16px; border-left: 2px solid var(--accent); background: var(--soft); color: var(--quiet); font-size: 10px; line-height: 1.6; }
+.meditation-backdrop { overflow-y: auto; align-items: center; }
+.meditation-player { position: relative; width: min(100%, 490px); max-height: min(92dvh, 850px); overflow-y: auto; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 24px 90px #0006; }
+.player-art { height: 165px; position: relative; overflow: hidden; isolation: isolate; }
+.player-art::before { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, #111a1a66, transparent 75%); }
+.player-art-wordmark { position: absolute; left: 22px; top: 19px; color: #fff; font-size: 11px; letter-spacing: .22em; }
+.player-art-orb { position: absolute; right: 12%; top: -40px; transform: scale(.55); opacity: .5; }
+.player-content { padding: 26px 30px 28px; text-align: center; }
+.player-content .eyebrow { margin-bottom: 9px; }
+.player-content h2 { font-family: var(--font-display); font-size: 35px; line-height: 1.05; font-weight: 400; margin: 0; }
+.player-description { color: var(--muted); font-size: 11px; line-height: 1.6; margin: 9px 0 19px; }
+.player-guidance { min-height: 95px; display: grid; place-items: center; padding: 17px; background: var(--soft); color: var(--text); font-family: var(--font-display); font-size: 21px; line-height: 1.3; }
+.player-timer { margin-top: 20px; font-variant-numeric: tabular-nums; font-size: 24px; letter-spacing: .08em; color: var(--accent); }
+.player-progress { height: 3px; margin-top: 10px; background: var(--raised); overflow: hidden; }
+.player-progress span { display: block; height: 100%; background: var(--accent); transition: width .4s linear; }
+.player-actions { display: flex; gap: 9px; margin-top: 21px; }
+.player-actions .button { flex: 1; }
+.player-footnote { color: var(--quiet); font-size: 9px; margin: 13px 0 0; }
+.meditation-player .modal-close { z-index: 2; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: #10171588; color: white; }
+@media (max-width: 760px) {
+  .meditation-intro { grid-template-columns: 1fr; margin: 24px 0 32px; }
+  .meditation-intro > div:first-child { padding: 23px 21px; }
+  .meditation-intro h2 { font-size: 30px; }
+  .meditation-intro-art { min-height: 145px; }
+  .meditation-library-heading h2 { font-size: 21px; }
+  .meditation-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; }
+  .meditation-art { height: 125px; }
+  .meditation-card-copy strong { font-size: 19px; }
+  .meditation-card-copy small { font-size: 9px; }
+  .meditation-note { margin-top: 25px; }
+  .player-content { padding: 22px 19px 23px; }
+  .player-art { height: 135px; }
+  .player-content h2 { font-size: 31px; }
+}
+@media (max-width: 370px) {
+  .meditation-grid { grid-template-columns: 1fr; }
+  .meditation-art { height: 160px; }
+}
