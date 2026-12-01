@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 
 type Theme = "dark" | "light";
-type Tab = "Home" | "Explore" | "Breathe" | "Reflect" | "You";
+type Tab = "Home" | "Explore" | "Sleep" | "Breathe" | "Reflect" | "You";
 
 const navItems: { name: Tab; icon: typeof Moon }[] = [
   { name: "Home", icon: Moon },
@@ -171,11 +171,11 @@ function HomeView({ onNavigate, interests }: { onNavigate: (tab: Tab) => void; i
   ];
   const hour = new Date().getHours();
   const suggestion = checkIn === "Low energy"
-    ? { title: "Rest without rushing", detail: "A gentle wind-down", duration: "6 min", tab: "Explore" as Tab, action: "Find a softer moment" }
+    ? { title: "Rest without rushing", detail: "A gentle wind-down", duration: "6 min", tab: "Sleep" as Tab, action: "Enter sleep sanctuary" }
     : checkIn === "A little tense" || checkIn === "A lot on my mind"
       ? { title: "Come back to your breath", detail: "A guided breathing pause", duration: "4 min", tab: "Breathe" as Tab, action: "Begin breathing" }
       : hour >= 20 || interests.includes("Sleep better")
-        ? { title: "Ease into the evening", detail: "A quiet transition toward rest", duration: "8 min", tab: "Explore" as Tab, action: "Explore sleep" }
+        ? { title: "Ease into the evening", detail: "A quiet transition toward rest", duration: "8 min", tab: "Sleep" as Tab, action: "Enter sleep sanctuary" }
         : interests.includes("Find focus")
           ? { title: "Find a gentle flow", detail: "A little space for focused attention", duration: "5 min", tab: "Explore" as Tab, action: "Find your focus" }
           : { title: "Let the day settle", detail: "A simple guided breathing practice", duration: "5 min", tab: "Breathe" as Tab, action: "Begin your moment" };
@@ -230,7 +230,7 @@ function HomeView({ onNavigate, interests }: { onNavigate: (tab: Tab) => void; i
         <div className="section-heading"><div><p className="eyebrow">FOLLOW WHAT YOU NEED</p><h2>Choose your space.</h2></div></div>
         <div className="pathway-grid">
           <button className="pathway-item" onClick={() => onNavigate("Breathe")}><span className="pathway-icon breathe-icon"><Wind size={20} /></span><span><strong>Breathe</strong><small>Find your rhythm</small></span><ChevronRight size={16} /></button>
-          <button className="pathway-item" onClick={() => onNavigate("Explore")}><span className="pathway-icon sleep-icon"><MoonStar size={20} /></span><span><strong>Rest</strong><small>Sleep and sound</small></span><ChevronRight size={16} /></button>
+          <button className="pathway-item" onClick={() => onNavigate("Sleep")}><span className="pathway-icon sleep-icon"><MoonStar size={20} /></span><span><strong>Rest</strong><small>Sleep and sound</small></span><ChevronRight size={16} /></button>
           <button className="pathway-item" onClick={() => onNavigate("Reflect")}><span className="pathway-icon reflect-icon"><Leaf size={20} /></span><span><strong>Reflect</strong><small>Make room within</small></span><ChevronRight size={16} /></button>
         </div>
       </section>
@@ -248,7 +248,7 @@ const meditationSessions = [
   { id: "evening", title: "Close the day softly", category: "Sleep", duration: 12, description: "A quiet transition from doing into resting.", image: "night", guidance: ["Let the day be finished for now. There is nothing more to complete here.", "Feel the support beneath you. Let your body be held.", "Allow thoughts to pass without following each one.", "With every breath, give yourself permission to become a little quieter.", "Rest here for a moment. You can return to the rest of the world later."], intention: "Wind down" },
 ];
 
-function ExploreView() {
+function ExploreView({ onSleep }: { onSleep: () => void }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
   const [selected, setSelected] = useState<(typeof meditationSessions)[number] | null>(null);
@@ -298,6 +298,7 @@ function ExploreView() {
       <p className="eyebrow">THE STILL MEDITATION STUDIO</p>
       <h1>Find a little <em>stillness.</em></h1>
       <p className="subheading">Guided moments for wherever you are, just as you are.</p>
+      <button className="sleep-entry-link" onClick={onSleep}><MoonStar size={17} /><span><strong>Looking for rest?</strong><small>Step into the Sleep Sanctuary</small></span><ArrowRight size={16} /></button>
 
       <div className="meditation-intro">
         <div><span className="eyebrow">A PLACE TO BEGIN</span><h2>There is no perfect way<br /><em>to be here.</em></h2><p>Choose a practice that feels right. You can pause or leave at any time.</p></div>
@@ -445,6 +446,62 @@ function BreatheView() {
   );
 }
 
+
+type SleepRitual = { id: string; title: string; detail: string; duration: string; steps: string[] };
+const sleepRituals: SleepRitual[] = [
+  { id: "unwind", title: "Leave the day here", detail: "A gentle transition out of doing", duration: "5 minutes", steps: ["Let the day be complete for this moment. You can return to unfinished things tomorrow.", "Notice where your body is supported. Let your shoulders rest.", "Name one thing that can wait until morning.", "Take a quiet moment. There is nothing else you need to do right now."] },
+  { id: "body", title: "Soften into rest", detail: "A quiet, unhurried body relaxation", duration: "8 minutes", steps: ["Find a position that feels comfortable. Adjust anything that asks for your attention.", "Bring gentle awareness to your feet. There is no need to change what you notice.", "Let attention move through your legs, hands and shoulders.", "Allow your jaw to soften if that feels natural.", "Feel the support beneath you. Let the next breath arrive on its own."] },
+  { id: "mind", title: "Set down busy thoughts", detail: "Make a little space around a full mind", duration: "6 minutes", steps: ["Notice that thoughts are here. You do not have to follow each one.", "Imagine placing one unfinished thought on a shelf until tomorrow.", "If another thought arrives, acknowledge it and let it pass by.", "Return to the feeling of being supported in this moment."] },
+];
+
+function SleepView({ onBack, onReflect }: { onBack: () => void; onReflect: () => void }) {
+  const [selected, setSelected] = useState<SleepRitual>(sleepRituals[0]);
+  const [duration, setDuration] = useState(5);
+  const [remaining, setRemaining] = useState(0);
+  const [running, setRunning] = useState(false);
+  const [finished, setFinished] = useState(false);
+  useEffect(() => {
+    if (!running) return;
+    const timer = window.setInterval(() => setRemaining((value) => Math.max(0, value - 1)), 1000);
+    return () => window.clearInterval(timer);
+  }, [running]);
+  useEffect(() => {
+    if (running && remaining === 0) { setRunning(false); setFinished(true); }
+  }, [running, remaining]);
+  const reset = () => { setRunning(false); setRemaining(duration * 60); setFinished(false); };
+  const minutes = Math.floor(remaining / 60).toString().padStart(2, "0");
+  const seconds = (remaining % 60).toString().padStart(2, "0");
+  const progress = remaining > 0 ? 1 - remaining / (duration * 60) : 0;
+  const cue = Math.min(selected.steps.length - 1, Math.floor(progress * selected.steps.length));
+  return (
+    <div className="page-content inner-page sleep-sanctuary">
+      <button className="sleep-back-link" onClick={onBack}><ChevronRight size={15} /> Back to Explore</button>
+      <p className="eyebrow">THE STILL SLEEP SANCTUARY</p>
+      <h1>Let the day <em>soften.</em></h1>
+      <p className="subheading">A quieter ending. A gentler way into rest.</p>
+      <section className="sleep-hero">
+        <div className="sleep-hero-art"><div className="sleep-moon" /><div className="sleep-hill sleep-hill-back" /><div className="sleep-hill sleep-hill-front" /><span>YOUR EVENING CAN BE SIMPLE</span></div>
+        <div className="sleep-hero-copy"><p className="eyebrow">A SMALL INVITATION</p><h2>You can put today down.</h2><p>No perfect routine. No sleep score. Just a little space to transition from the day into rest.</p></div>
+      </section>
+      <section className="sleep-ritual-section">
+        <div className="section-heading"><div><p className="eyebrow">CHOOSE WHAT YOU NEED</p><h2>A softer way to wind down</h2></div></div>
+        <div className="sleep-ritual-grid">
+          {sleepRituals.map((ritual) => <button key={ritual.id} className={selected.id === ritual.id ? "sleep-ritual selected" : "sleep-ritual"} onClick={() => { setSelected(ritual); reset(); }} aria-pressed={selected.id === ritual.id}><span className="sleep-ritual-icon">{ritual.id === "body" ? <Wind size={19} /> : ritual.id === "mind" ? <CloudMoon size={19} /> : <MoonStar size={19} />}</span><strong>{ritual.title}</strong><small>{ritual.detail}</small><span className="sleep-ritual-duration">{ritual.duration}</span></button>)}
+        </div>
+      </section>
+      <section className="sleep-player">
+        <div className="sleep-player-heading"><div><p className="eyebrow">YOUR WIND-DOWN MOMENT</p><h2>{finished ? "Nothing more to do." : selected.title}</h2></div><span>{finished ? "COMPLETE" : duration + " MIN"}</span></div>
+        <div className="sleep-cue"><span className="eyebrow">{finished ? "A MOMENT TO KEEP" : running ? "TAKE YOUR TIME" : "WHEN YOU FEEL READY"}</span><p>{finished ? "Let yourself return gently. You can stay here for as long as you like." : running ? selected.steps[cue] : selected.steps[0]}</p></div>
+        <div className="sleep-timer-row"><span>{finished ? "00:00" : minutes + ":" + seconds}</span><div className="sleep-progress"><span style={{ width: (progress * 100) + "%" }} /></div></div>
+        <div className="sleep-player-actions"><button className="button button-secondary" onClick={reset}>Restart</button><button className="button button-primary" onClick={() => { if (finished) reset(); else if (running) setRunning(false); else { if (!remaining) setRemaining(duration * 60); setFinished(false); setRunning(true); } }}>{finished ? "Another quiet moment" : running ? "Pause gently" : remaining ? "Continue" : "Begin wind-down"}</button></div>
+        <p className="sleep-player-note">This is a quiet, text-guided wind-down. It does not play audio or monitor your sleep.</p>
+      </section>
+      <section className="sleep-preparation"><div><p className="eyebrow">A LITTLE PREPARATION</p><h2>Make the room feel like rest.</h2><p>Dim a light, put tomorrow's to-dos somewhere safe, and let your device rest when you're ready.</p></div><div className="sleep-prep-list"><span><Check size={15} /> Lower the lights</span><span><Check size={15} /> Find a comfortable temperature</span><span><Check size={15} /> Give yourself a screen-free pause</span></div></section>
+      <div className="sleep-bottom-links"><button onClick={onReflect}><Leaf size={16} /> Leave a thought in your journal <ArrowRight size={15} /></button><button onClick={onBack}><Compass size={16} /> Explore meditation practices <ArrowRight size={15} /></button></div>
+    </div>
+  );
+}
+
 function ReflectView() {
   const [entry, setEntry] = useState("");
   const [saved, setSaved] = useState(false);
@@ -580,7 +637,8 @@ export default function StillApp() {
             </header>
             <div className="mobile-greeting">{greeting}, welcome back.</div>
             {tab === "Home" && <HomeView onNavigate={setTab} interests={interests} />}
-            {tab === "Explore" && <ExploreView />}
+            {tab === "Explore" && <ExploreView onSleep={() => setTab("Sleep")} />}
+            {tab === "Sleep" && <SleepView onBack={() => setTab("Explore")} onReflect={() => setTab("Reflect")} />}
             {tab === "Breathe" && <BreatheView />}
             {tab === "Reflect" && <ReflectView />}
             {tab === "You" && <YouView theme={theme} setTheme={setTheme} interests={interests} />}
