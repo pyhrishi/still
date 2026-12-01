@@ -5,16 +5,12 @@ import {
   ArrowDownRight,
   ArrowRight,
   AudioLines,
-  Bookmark,
   Check,
   ChevronRight,
-  CircleHelp,
   CloudMoon,
   Compass,
-  Headphones,
   Heart,
   Leaf,
-  Menu,
   Moon,
   MoonStar,
   MoreHorizontal,
@@ -164,7 +160,7 @@ function HomeView({ onNavigate }: { onNavigate: (tab: Tab) => void }) {
     <div className="page-content home-content">
       <div className="greeting-row">
         <div>
-          <p className="eyebrow">MONDAY, DECEMBER 2</p>
+          <p className="eyebrow">{new Intl.DateTimeFormat("en", { weekday: "long", month: "long", day: "numeric" }).format(new Date()).toUpperCase()}</p>
           <h1>Find your <em>stillness.</em></h1>
           <p className="subheading">A little space can change the shape of a day.</p>
         </div>
