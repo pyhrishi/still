@@ -6,7 +6,7 @@ import "./globals.css";
 // Multi-device sync (same sign-in as Hrishikesh's other apps). It runs inline,
 // before React, so every change to STILL's saved data is time-stamped and merged.
 const cloudSync =
-  'window.CLOUD_SYNC={app:"still",prefixes:["still-"],vendor:"/vendor/",uiDelay:1500};' +
+  'window.CLOUD_SYNC={app:"still",prefixes:["still-"],vendor:"/vendor/",uiDelay:1500,mount:{before:".topbar-actions .theme-toggle",cls:"icon-button"}};' +
   readFileSync(path.join(process.cwd(), "public", "cloud-sync.js"), "utf8").replace(/<\/script/gi, "<\\/script");
 
 export const metadata: Metadata = {
