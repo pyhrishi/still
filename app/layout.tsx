@@ -1,5 +1,13 @@
 import type { Metadata, Viewport } from "next";
+import { readFileSync } from "fs";
+import path from "path";
 import "./globals.css";
+
+// Multi-device sync (same sign-in as Hrishikesh's other apps). It runs inline,
+// before React, so every change to STILL's saved data is time-stamped and merged.
+const cloudSync =
+  'window.CLOUD_SYNC={app:"still",prefixes:["still-"],vendor:"/vendor/",uiDelay:1500};' +
+  readFileSync(path.join(process.cwd(), "public", "cloud-sync.js"), "utf8").replace(/<\/script/gi, "<\\/script");
 
 export const metadata: Metadata = {
   title: "STILL — A little space for yourself",
@@ -35,6 +43,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: cloudSync }} />
+      </head>
       <body>{children}</body>
     </html>
   );
